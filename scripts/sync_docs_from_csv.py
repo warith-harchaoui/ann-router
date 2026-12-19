@@ -125,7 +125,7 @@ def replace_table(md_path: Path, table: list[str]) -> bool:
     return True
 
 
-def render_svg(csv_path: Path, stem: str, model: str) -> None:
+def render_svg(csv_path: Path, stem: str, model: str | None) -> None:
     """Regenerate the positioning-map SVG for ``csv_path`` via standpoint.
 
     Parameters
@@ -134,9 +134,11 @@ def render_svg(csv_path: Path, stem: str, model: str) -> None:
         The ratings CSV (also the table source).
     stem : str
         Output basename under ``assets/`` (e.g. ``landscape``).
-    model : str
-        Ollama model standpoint uses to name the axes.
+    model : str or None
+        Model tag standpoint uses to name the axes. ``None`` lets standpoint
+        take the one best-engine-ai-helper resolves for this machine.
     """
+    override = ["--model", model] if model else []
     subprocess.run(
         [
             sys.executable,
@@ -149,8 +151,7 @@ def render_svg(csv_path: Path, stem: str, model: str) -> None:
             str(ROOT / "assets"),
             "--stem",
             stem,
-            "--model",
-            model,
+            *override,
         ],
         check=True,
         cwd=ROOT,
@@ -164,8 +165,12 @@ _CONTEXT: dict[str, object] = {"help_option_names": ["-h", "--help"]}
 
 @click.command("sync_docs_from_csv", context_settings=_CONTEXT)
 @click.option("--no-svg", is_flag=True, help="update tables only, skip standpoint")
-@click.option("--model", default="gemma3:12b", help="Ollama model for axis naming")
-def cli(no_svg: bool, model: str) -> None:
+@click.option(
+    "--model",
+    default=None,
+    help="Model tag for axis naming (default: the one best-engine-ai-helper resolves).",
+)
+def cli(no_svg: bool, model: str | None) -> None:
     """Sync every configured CSV into its Markdown table and SVG.
 
     \f
@@ -178,8 +183,9 @@ def cli(no_svg: bool, model: str) -> None:
     ----------
     no_svg : bool
         Update the Markdown tables only, skipping the standpoint render.
-    model : str
-        Ollama model standpoint uses to name the axes.
+    model : str or None
+        Model tag standpoint uses to name the axes; ``None`` defers to
+        best-engine-ai-helper.
     """
     for t in TARGETS:
         changed = replace_table(t["md"], build_table(t["csv"], t["lang"]))

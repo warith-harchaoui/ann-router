@@ -6,6 +6,10 @@ All notable changes to `ann-router` are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `scripts/sync_docs_from_csv.py` no longer names a model. Without `--model`, standpoint names the axes with whatever best-engine-ai-helper resolves for this machine, instead of `gemma3:12b`.
+
 ## [0.4.1] - 2026-12-07
 
 ### Fixed
