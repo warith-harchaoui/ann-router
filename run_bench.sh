@@ -23,7 +23,7 @@
 # between stages is always safe — `all` just chains the same idempotent steps).
 # ============================================================================
 set -uo pipefail
-cd "$(dirname "$0")"   # repo root (this script now lives at the top level)
+cd "$(dirname "$0")" || exit 1   # repo root (this script now lives at the top level)
 
 # --- pin the interpreter: THIS is the bug that produced garbage annoy numbers
 # once already — the base conda env's `annoy` wheel is silently broken (returns
