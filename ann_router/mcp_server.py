@@ -1,19 +1,19 @@
-"""MCP server: the agent-tool door (optional ``[mcp]`` extra), via fastapi-mcp.
+"""MCP server: the agent-tool door (optional ``[mcp]`` extra), via fastmcp.
 
 The fifth surface (paired with the ``skills/ann-router`` skill) lets an AI
 agent call the router as Model-Context-Protocol tools. Rather than hand
 -writing a parallel set of ``@server.tool()`` wrappers (the previous design,
 which duplicated every endpoint's parameter list and docstring against
-:mod:`ann_router.api`), this module mounts ``fastapi-mcp`` on a copy of that
+:mod:`ann_router.api`), this module mounts ``fastmcp`` on a copy of that
 same FastAPI app: the three REST operations already tagged with an explicit
 ``operation_id`` there (``route``/``capabilities``/``bench``) become the three
 MCP tools here, automatically, with the same request/response schema. Rename
 or extend a route in ``api.py`` and this door follows without a second edit.
 
-This is an architectural change from the pre-fastapi-mcp version: MCP is now
+This is an architectural change from the pre-fastmcp version: MCP is now
 served over **Streamable HTTP** (mounted at ``/mcp`` on a running app), not
 stdio: a stdio subprocess client (spawn-and-talk-over-stdin/stdout) is not
-what ``fastapi-mcp`` offers; an HTTP-based MCP client pointed at the running
+what ``fastmcp`` offers; an HTTP-based MCP client pointed at the running
 server's ``/mcp`` endpoint is. The upside: the exact same three tools are also
 just REST endpoints an agent (or a human with curl) can hit directly.
 
@@ -25,7 +25,7 @@ Run it with::
 MCP endpoint: ``http://127.0.0.1:8019/mcp``. Runs on a different port from
 :mod:`ann_router.api`'s 8018 by default so both doors can run side by side.
 
-Consumes: ``fastapi-mcp`` (optional, pulls in ``fastapi``/``mcp``),
+Consumes: ``fastmcp`` (optional, pulls in ``fastapi``/``mcp``),
 :mod:`ann_router.api`.
 Produces: :data:`app` (the ASGI application), :func:`build_server`.
 
@@ -34,10 +34,12 @@ Author: Warith Harchaoui <warithmetics@deraison.ai>
 
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING
 
 try:
-    from fastapi_mcp import FastApiMCP
+    from fastmcp import FastMCP
+    from fastmcp.server.providers.openapi import MCPType
 except ImportError as exc:  # pragma: no cover - exercised only without the extra
     raise ImportError(
         "the MCP server needs the [mcp] extra. Run: pip install 'ann-router[mcp]'"
@@ -55,30 +57,27 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 _EXPOSED_OPERATIONS = ["route", "capabilities", "bench"]
 
 
-def build_server(app: FastAPI) -> FastApiMCP:
-    """Mount the MCP server (route/capabilities/bench tools) onto ``app``.
+def build_server(app: FastAPI) -> FastMCP:
+    """Mount the MCP server (allowlisted operations) onto ``app``."""
+    allowed = set(_EXPOSED_OPERATIONS)
+    mcp = FastMCP.from_fastapi(
+        app=app,
+        name=app.title,
+        route_map_fn=lambda route, _t: (
+            MCPType.TOOL if route.operation_id in allowed else MCPType.EXCLUDE
+        ),
+    )
+    mcp_app = mcp.http_app(path="/mcp", json_response=True)
+    orig_lifespan = app.router.lifespan_context
 
-    Parameters
-    ----------
-    app : fastapi.FastAPI
-        The app to mount onto — typically a fresh :func:`ann_router.api.create_app`
-        instance, so this module's :data:`app` stays independent of
-        :mod:`ann_router.api`'s own module-level one.
+    @asynccontextmanager
+    async def _combined_lifespan(target_app):
+        async with orig_lifespan(target_app), mcp_app.lifespan(target_app):
+            yield
 
-    Returns
-    -------
-    fastapi_mcp.FastApiMCP
-        The mounted server descriptor (``.name`` defaults to ``app.title``).
-
-    Examples
-    --------
-    >>> from ann_router.api import create_app
-    >>> mcp = build_server(create_app())  # doctest: +SKIP
-    >>> mcp.name  # doctest: +SKIP
-    'ann-router'
-    """
-    mcp = FastApiMCP(app, include_operations=_EXPOSED_OPERATIONS)
-    mcp.mount_http()
+    app.router.lifespan_context = _combined_lifespan
+    for route in mcp_app.routes:
+        app.router.routes.append(route)
     return mcp
 
 

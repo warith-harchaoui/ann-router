@@ -1,8 +1,8 @@
 """Tests for the MCP door — skipped cleanly when the ``[mcp]`` extra is absent.
 
-``ann_router.mcp_server`` mounts ``fastapi-mcp`` on a copy of the REST app
+``ann_router.mcp_server`` mounts ``fastmcp`` on a copy of the REST app
 (see ``ann_router.api``), so these drive the real MCP wire protocol (JSON-RPC
-over the Streamable HTTP transport ``fastapi-mcp`` mounts at ``/mcp``) through
+over the Streamable HTTP transport ``fastmcp`` mounts at ``/mcp``) through
 FastAPI's ``TestClient`` — not just "the app object exists". The session
 manager needs the app's lifespan running, hence ``with TestClient(app) as``.
 
@@ -23,7 +23,7 @@ def client():
     fastapi.testclient.TestClient
         A client wrapping a fresh app with :func:`build_server` mounted.
     """
-    pytest.importorskip("fastapi_mcp")
+    pytest.importorskip("fastmcp")
     from fastapi.testclient import TestClient
 
     from ann_router.api import create_app
@@ -96,7 +96,7 @@ def _mcp_session(client) -> str:
 
 def test_build_server_name_defaults_to_app_title() -> None:
     """build_server()'s MCP server name defaults to the app's title."""
-    pytest.importorskip("fastapi_mcp")
+    pytest.importorskip("fastmcp")
     from ann_router.api import create_app
     from ann_router.mcp_server import build_server
 
@@ -106,7 +106,7 @@ def test_build_server_name_defaults_to_app_title() -> None:
 
 def test_mcp_route_is_mounted_on_the_app() -> None:
     """mcp_server.app serves /mcp alongside the plain REST routes."""
-    pytest.importorskip("fastapi_mcp")
+    pytest.importorskip("fastmcp")
     from ann_router.mcp_server import app
 
     assert any(getattr(r, "path", "") == "/mcp" for r in app.routes)
@@ -135,7 +135,9 @@ def test_route_tool_call_matches_the_library_decision(client) -> None:
     assert resp.status_code == 200
     payload = resp.json()["result"]
     assert payload["isError"] is False
-    assert '"backend": "exact"' in payload["content"][0]["text"]
+    import json
+
+    assert json.loads(payload["content"][0]["text"])["backend"] == "exact"
 
 
 def test_capabilities_tool_call_lists_exact(client) -> None:

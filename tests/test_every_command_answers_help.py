@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # install hint, which is the right answer and not the defect under test. The
 # light CI installs the bare package, so the MCP door is checked by the
 # pre-push hook, where the [mcp] extra is present.
-_NEEDS = {"ann_router.mcp_server": ("fastapi_mcp", "[mcp]")}
+_NEEDS = {"ann_router.mcp_server": ("fastmcp", "[mcp]")}
 
 
 def _scripts() -> list[tuple[str, str]]:

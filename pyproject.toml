@@ -55,18 +55,16 @@ qdrant = ["qdrant-client>=1.7"]
 pgvector = ["pgvector>=0.2", "psycopg[binary]>=3.1"]
 # The other doors beyond the library + the click CLI.
 api = ["fastapi>=0.111,<1", "uvicorn>=0.30,<1"]
-# fastapi-mcp mounts the MCP server onto a FastAPI app (see mcp_server.py), so
+# fastmcp mounts the MCP server onto a FastAPI app (see mcp_server.py), so
 # this extra needs the api extra's own deps too. `mcp<2` is pinned because
-# fastapi-mcp 0.4.x calls the mcp SDK's Server() with a positional signature
-# that mcp 2.0 broke (TypeError at import time) — lift the pin once a
-# fastapi-mcp release compatible with mcp>=2 ships.
-mcp = ["fastapi-mcp>=0.4,<1", "mcp<2,>=1.20", "fastapi>=0.111,<1", "uvicorn>=0.30,<1"]
+mcp = ["fastmcp>=3.4,<4; python_version < '3.11'", "fastmcp>=4.0,<5; python_version >= '3.11'", "fastapi>=0.111,<1", "uvicorn>=0.30,<1"]
 # Everything that installs cleanly on macOS/Apple Silicon and Linux.
 all = [
     "hnswlib>=0.7,<1", "faiss-cpu>=1.7", "annoy>=1.17,<2", "numpy<2", "turbovec>=0.5",
     "qdrant-client>=1.7", "pgvector>=0.2", "psycopg[binary]>=3.1",
     "click>=8.1,<9", "fastapi>=0.111,<1", "uvicorn>=0.30,<1",
-    "fastapi-mcp>=0.4,<1", "mcp<2,>=1.20",
+    "fastmcp>=3.4,<4; python_version < '3.11'",
+    "fastmcp>=4.0,<5; python_version >= '3.11'",
 ]
 # CI/dev: the test runner plus every pip-installable backend so the recall suite
 # actually exercises them.
@@ -75,14 +73,15 @@ dev = [
     "hnswlib>=0.7,<1", "faiss-cpu>=1.7", "annoy>=1.17,<2", "numpy<2", "turbovec>=0.5",
     "qdrant-client>=1.7", "pgvector>=0.2", "psycopg[binary]>=3.1",
     "click>=8.1,<9", "fastapi>=0.111,<1", "uvicorn>=0.30,<1", "httpx>=0.27",
-    "fastapi-mcp>=0.4,<1", "mcp<2,>=1.20",
+    "fastmcp>=3.4,<4; python_version < '3.11'",
+    "fastmcp>=4.0,<5; python_version >= '3.11'",
 ]
 
 [project.scripts]
 # The one command line, built with click. There is no second spelling: a flag
 # naming the parsing library belonged to the migration, not to the interface.
 ann-router = "ann_router.cli:main"
-# HTTP API + MCP server (needs [mcp]) — fastapi-mcp mounts /mcp on the same
+# HTTP API + MCP server (needs [mcp]) — fastmcp mounts /mcp on the same
 # FastAPI app api.py serves, so one entry point covers both doors.
 ann-router-mcp = "ann_router.mcp_server:main"
 

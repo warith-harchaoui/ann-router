@@ -72,7 +72,7 @@ The verified dev environment therefore runs **numpy 1.26.4** with faiss-cpu
 
 ```bash
 pip install "fastapi<1" "uvicorn<1" httpx   # HTTP API             ([api])
-pip install "fastapi-mcp<1" "mcp<2,>=1.20"  # MCP server (mounts on FastAPI)  ([mcp])
+pip install "fastmcp>=3.4,<4; python_version < '3.11'" "fastmcp>=4.0,<5; python_version >= '3.11'"  # MCP server (mounts on FastAPI)  ([mcp])
 ```
 
 Or, using the package extras:
