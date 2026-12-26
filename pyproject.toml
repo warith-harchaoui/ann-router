@@ -59,8 +59,11 @@ api = ["fastapi>=0.111,<1", "uvicorn>=0.30,<1"]
 # this extra needs the api extra's own deps too. `mcp<2` is pinned because
 mcp = ["fastmcp>=3.4,<4; python_version < '3.11'", "fastmcp>=4.0,<5; python_version >= '3.11'", "fastapi>=0.111,<1", "uvicorn>=0.30,<1"]
 # Everything that installs cleanly on macOS/Apple Silicon and Linux.
+# annoy and its numpy<2 stay below Python 3.13: numpy 1.x has no 3.13 wheel, so
+# pip compiled numpy from source just to satisfy one optional engine.
 all = [
-    "hnswlib>=0.7,<1", "faiss-cpu>=1.7", "annoy>=1.17,<2", "numpy<2", "turbovec>=0.5",
+    "hnswlib>=0.7,<1", "faiss-cpu>=1.7", "turbovec>=0.5",
+    "annoy>=1.17,<2; python_version < '3.13'", "numpy<2; python_version < '3.13'",
     "qdrant-client>=1.7", "pgvector>=0.2", "psycopg[binary]>=3.1",
     "click>=8.1,<9", "fastapi>=0.111,<1", "uvicorn>=0.30,<1",
     "fastmcp>=3.4,<4; python_version < '3.11'",

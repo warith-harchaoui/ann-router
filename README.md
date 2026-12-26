@@ -128,17 +128,22 @@ curl -X POST localhost:8018/route -H 'content-type: application/json' \
 ### Plain pip
 
 ```bash
-git clone https://github.com/warith-harchaoui/ann-router.git
-cd ann-router
-pip install 'os-helper'
-pip install .
+pip install ann-router
 ```
 
 Add engines as needed (per-backend extras), or everything at once:
 
 ```bash
-pip install 'ann-router[hnsw]'      # one engine
+pip install 'ann-router[hnsw]'      # one engine; hnswlib has no wheel on Python 3.13, so pip compiles it (C++ compiler needed)
 pip install 'ann-router[all]'       # every pip-installable engine + cli + api
+```
+
+From a clone:
+
+```bash
+git clone https://github.com/warith-harchaoui/ann-router.git
+cd ann-router
+pip install .
 ```
 
 Full, platform-specific instructions, including the **Apple Silicon annoy**
@@ -146,6 +151,14 @@ caveat and **pgvector** notes, are in
 [INSTALL.md](https://github.com/warith-harchaoui/ann-router/blob/main/INSTALL.md).
 
 ## Quick start
+
+The outputs below come from an install with the two engines it routes to:
+
+```bash
+pip install 'ann-router[hnsw,turbovec]'
+```
+
+On the base install both calls fall back to `exact`, brute force, and `choice.rationale` names the engine it would have picked (`Preferred backend 'turbovec' is not installed here`).
 
 ```python
 import numpy as np

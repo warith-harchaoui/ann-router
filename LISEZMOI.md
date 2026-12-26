@@ -128,17 +128,22 @@ curl -X POST localhost:8018/route -H 'content-type: application/json' \
 ### pip simple
 
 ```bash
-git clone https://github.com/warith-harchaoui/ann-router.git
-cd ann-router
-pip install 'os-helper'
-pip install .
+pip install ann-router
 ```
 
 Ajoutez les moteurs au besoin (extras par backend) ou tout d'un coup :
 
 ```bash
-pip install 'ann-router[hnsw]'      # un moteur
+pip install 'ann-router[hnsw]'      # un moteur ; hnswlib n'a pas de roue pour Python 3.13, pip le compile (compilateur C++ requis)
 pip install 'ann-router[all]'       # tous les moteurs installables + cli + api
+```
+
+Depuis un clone :
+
+```bash
+git clone https://github.com/warith-harchaoui/ann-router.git
+cd ann-router
+pip install .
 ```
 
 Les instructions complètes et spécifiques à la plateforme, dont la mise en
@@ -146,6 +151,14 @@ garde **annoy sur Apple Silicon** et les notes **pgvector**, sont dans
 [INSTALL.md](https://github.com/warith-harchaoui/ann-router/blob/main/INSTALL.md).
 
 ## Prise en main rapide
+
+Les sorties ci-dessous viennent d'une installation dotée des deux moteurs vers lesquels le bloc route :
+
+```bash
+pip install 'ann-router[hnsw,turbovec]'
+```
+
+Sur l'installation de base, les deux appels se replient sur `exact`, la force brute, et `choice.rationale` nomme le moteur qu'il aurait choisi (`Preferred backend 'turbovec' is not installed here`).
 
 ```python
 import numpy as np
