@@ -34,6 +34,8 @@ Author: Warith Harchaoui <warithmetics@deraison.ai>
 
 from __future__ import annotations
 
+import os
+import sys
 from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING
 
@@ -41,9 +43,12 @@ try:
     from fastmcp import FastMCP
     from fastmcp.server.providers.openapi import MCPType
 except ImportError as exc:  # pragma: no cover - exercised only without the extra
-    raise ImportError(
-        "the MCP server needs the [mcp] extra. Run: pip install 'ann-router[mcp]'"
-    ) from exc
+    _msg = "the MCP server needs the [mcp] extra. Run: pip install 'ann-router[mcp]'"
+    # Run as the console script, a traceback would bury this one useful line;
+    # a library import keeps the ImportError its callers catch.
+    if os.path.basename(sys.argv[0]).startswith("ann-router-mcp"):
+        raise SystemExit(_msg) from None
+    raise ImportError(_msg) from exc
 
 from .api import create_app
 
