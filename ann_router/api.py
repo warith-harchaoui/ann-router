@@ -86,7 +86,7 @@ def create_app() -> FastAPI:
     )
 
     @app.exception_handler(ValueError)
-    async def _value_error_handler(request: Request, exc: ValueError) -> JSONResponse:
+    async def _value_error_handler(_request: Request, exc: ValueError) -> JSONResponse:
         """Map a library ``ValueError`` (e.g. ``Criteria.validate()``) to HTTP 400.
 
         Malformed criteria (out-of-range ``n_vectors``, an unrecognised
