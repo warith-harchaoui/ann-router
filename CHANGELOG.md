@@ -9,6 +9,14 @@ All notable changes to `ann-router` are documented here. The format follows
 ### Changed
 
 - `scripts/sync_docs_from_csv.py` no longer names a model. Without `--model`, standpoint names the axes with whatever best-engine-ai-helper resolves for this machine, instead of `gemma3:12b`.
+- **The `[all]` extra leaves annoy out from Python 3.13.** annoy and its `numpy<2` pin install only below Python 3.13. numpy 1.x has no wheel for 3.13, so pip compiled numpy from source for one optional engine.
+- **The quick start starts from PyPI.** `pip install ann-router` comes first, with the clone moved to "From a clone". The quick start names the `[hnsw,turbovec]` extras its output depends on and says what the base install returns (exact search, with the preferred engine named). It warns that hnswlib compiles from source on Python 3.13.
+- **The Windows console fix comes from os-helper.** The cp1252 fix of the previous release now calls os-helper's `console_never_refuses_a_character()` in place of a local copy of that function. os-helper 4.3.0 is the new minimum.
+- **The MCP (Model Context Protocol) surface runs on FastMCP.** Installing the `[mcp]` extra now pulls `fastmcp` in place of `fastapi-mcp` and its `mcp<2` cap, which clashed with every package needing version 2 of the `mcp` library. Python 3.11 and later get fastmcp 4, built on `mcp` 2.x, while Python 3.10 gets fastmcp 3, which stays on `mcp` 1.x. Every HTTP route is published as a tool at the same `/mcp` path, as before.
+
+### Fixed
+
+- **`ann-router-mcp` without its extra prints one line.** A missing extra ended in a traceback that buried the install command. The command, `--help` included, now prints that command (`pip install 'ann-router[mcp]'`) on one line and exits 1. A library import of the module raises `ImportError` as before.
 
 ## [0.4.1] - 2026-12-07
 
