@@ -237,6 +237,11 @@ ann-router bench --n 5000 --dim 128 -k 10
 ann-router capabilities
 ```
 
+Every command but `route --markdown` prints one JSON envelope with three keys,
+`ok`, `data` and `error`. `data` holds the decision or the report. A refused
+criterion sets `ok` to false and names the exception in `error`, with one line
+on stderr and exit 1.
+
 ## How selection works
 
 The decision tree (tunable via `policy.yaml` / `ANN_ROUTER_POLICY`):

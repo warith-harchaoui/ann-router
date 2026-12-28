@@ -41,9 +41,16 @@ def _run(argv: list[str]) -> str:
     return result.output
 
 
+def _data(argv: list[str]) -> dict:
+    """Run *argv* and return the ``data`` of its JSON envelope."""
+    payload = json.loads(_run(argv))
+    assert payload["ok"] is True and payload["error"] is None
+    return payload["data"]
+
+
 def test_route_json() -> None:
     """``ann-router route`` on a tiny corpus prints a JSON decision for exact."""
-    payload = json.loads(_run(["route", "--n-vectors", "500", "--dim", "16"]))
+    payload = _data(["route", "--n-vectors", "500", "--dim", "16"])
     assert payload["backend"] == "exact"
 
 
@@ -55,12 +62,12 @@ def test_route_markdown() -> None:
 
 def test_capabilities_lists_exact() -> None:
     """``ann-router capabilities`` lists exact among the available backends."""
-    assert "exact" in json.loads(_run(["capabilities"]))["available"]
+    assert "exact" in _data(["capabilities"])["available"]
 
 
 def test_bench_runs() -> None:
     """``ann-router bench`` reports recall 1.0 for the exact backend."""
-    results = json.loads(_run(["bench", "--n", "1200", "--dim", "32", "-k", "5"]))["results"]
+    results = _data(["bench", "--n", "1200", "--dim", "32", "-k", "5"])["results"]
     assert results["exact"]["recall"] == 1.0
 
 
@@ -72,14 +79,14 @@ def test_build_search_round_trip(tmp_path) -> None:
     vpath = str(tmp_path / "vecs.npy")
     np.save(vpath, vecs)
     ipath = str(tmp_path / "idx")
-    build_out = json.loads(
-        _run(["build", "--n-vectors", "500", "--dim", "32", "--vectors", vpath, "--index", ipath])
+    build_out = _data(
+        ["build", "--n-vectors", "500", "--dim", "32", "--vectors", vpath, "--index", ipath]
     )
     assert build_out["backend"] == "exact"
 
     qpath = str(tmp_path / "q.npy")
     np.save(qpath, vecs[:2])
-    search_out = json.loads(_run(["search", "--index", ipath, "--queries", qpath, "-k", "5"]))
+    search_out = _data(["search", "--index", ipath, "--queries", qpath, "-k", "5"])
     assert len(search_out["ids"]) == 2
     assert search_out["ids"][0][0] == 0  # a point's nearest neighbour is itself
 
@@ -105,7 +112,8 @@ def test_clean_error_on_invalid_criteria_not_a_traceback(capsys) -> None:
     finally:
         monkeypatch.undo()
     captured = capsys.readouterr()
-    assert captured.out == ""
+    # stdout carries the failed envelope (lot 7.4); stderr the one line.
+    assert json.loads(captured.out)["ok"] is False
     assert captured.err.startswith("Error: ")
     assert "n_vectors" in captured.err
 

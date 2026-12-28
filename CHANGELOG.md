@@ -6,6 +6,10 @@ All notable changes to `ann-router` are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed (breaking)
+
+- **The JSON commands print one envelope, `{"ok", "data", "error"}`.** `route`, `build`, `search`, `bench` and `capabilities` move their result under `data`. A refused criterion sets `ok` to false and puts the exception type and its message in `error`, on stdout, while the one line on stderr stays. `route --markdown` is unchanged. Read `.data.backend` where a script read `.backend`.
+
 ### Changed
 
 - `scripts/sync_docs_from_csv.py` no longer names a model. Without `--model`, standpoint names the axes with whatever best-engine-ai-helper resolves for this machine, instead of `gemma3:12b`.

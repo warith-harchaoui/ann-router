@@ -239,6 +239,11 @@ ann-router bench --n 5000 --dim 128 -k 10
 ann-router capabilities
 ```
 
+Chaque commande, sauf `route --markdown`, écrit une enveloppe JSON à trois
+clés, `ok`, `data` et `error`. `data` porte la décision ou le rapport. Un
+critère refusé met `ok` à faux et nomme l'exception dans `error`, avec une
+ligne sur stderr et un code de sortie 1.
+
 ## Comment fonctionne la sélection
 
 L'arbre de décision (réglable via `policy.yaml` / `ANN_ROUTER_POLICY`) :

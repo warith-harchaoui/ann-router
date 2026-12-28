@@ -17,27 +17,29 @@ Author: Warith Harchaoui <warithmetics@deraison.ai>
 
 from __future__ import annotations
 
-import json
 import logging
 import sys
 
 import click
 import os_helper as osh
 
-from . import __version__
+from . import __version__, envelope
 from . import _core_cli as core
 from .detect import detect_hardware
 
 
 def _emit(result: dict | str) -> None:
-    """Print a core result as Markdown (str) or indented JSON (dict).
+    """Print a core result as Markdown (str) or a JSON envelope (dict).
 
     Parameters
     ----------
     result : dict or str
         A core function's result — a JSON-ready dict, or a Markdown string.
     """
-    click.echo(result if isinstance(result, str) else json.dumps(result, indent=2))
+    if isinstance(result, str):
+        click.echo(result)
+    else:
+        envelope.emit(result)
 
 
 def _criteria(**kw: object) -> dict:
@@ -55,6 +57,16 @@ def _criteria(**kw: object) -> dict:
     """
     kw["hardware"] = kw.get("hardware") or detect_hardware()
     return kw
+
+
+class _Group(envelope.Group):
+    """The command group: one JSON envelope, one error line (see envelope)."""
+
+    json_by_default = frozenset({"route", "build", "search", "bench", "capabilities"})
+
+    def wants_json(self, args: list[str]) -> bool:
+        # route --markdown prints a report for a reader, never JSON.
+        return super().wants_json(args) and "--markdown" not in args
 
 
 # Shared decorator stack for the routing criteria, applied to route/build.
@@ -102,6 +114,7 @@ def _criteria_options(func):
 # the ones people type, and the suite spells them the same way everywhere.
 # ``-v`` is already --verbose, hence the capital for the version.
 @click.group(
+    cls=_Group,
     context_settings={"help_option_names": ["-h", "--help"]},
     epilog="⭐️ on GitHub: https://github.com/warith-harchaoui/ann-router",
 )

@@ -316,19 +316,23 @@ one wrote the file:
 python -c "import numpy as np; np.save('c.npy', np.random.rand(20000,128).astype('float32'))"
 ann-router build --n-vectors 20000 --dim 128 --vectors c.npy --index my.idx
 # {
-#   "backend": "hnsw",
-#   "rationale": "stable in-memory corpus, high precision wanted: hnswlib gives the
-#                 best recall/latency of the in-memory engines when the index rarely
-#                 changes (note: it deletes only via tombstones, hence 'stable').",
-#   "index_path": "my.idx",
-#   "n": 20000,
-#   "dim": 128,
-#   "build_seconds": 1.4306
+#   "ok": true,
+#   "data": {
+#     "backend": "hnsw",
+#     "rationale": "stable in-memory corpus, high precision wanted: hnswlib gives the
+#                   best recall/latency of the in-memory engines when the index rarely
+#                   changes (note: it deletes only via tombstones, hence 'stable').",
+#     "index_path": "my.idx",
+#     "n": 20000,
+#     "dim": 128,
+#     "build_seconds": 1.4306
+#   },
+#   "error": null
 # }
 
 python -c "import numpy as np; np.save('q.npy', np.random.rand(3,128).astype('float32'))"
 ann-router search --index my.idx --queries q.npy -k 10
-# {"ids": [[ ...10 ids... ], ...], "distances": [[0.17006641626358032, ...], ...]}
+# {"ok": true, "data": {"ids": [[ ...10 ids... ], ...], "distances": [[0.17006641626358032, ...], ...]}, "error": null}
 ```
 
 ```bash
