@@ -2,7 +2,7 @@
 Every JSON the CLI prints is one envelope, ``{ok, data, error}``.
 
 The suite settled the contract on 2026-12-28 (see
-:mod:`ann_router.envelope`). ``route``, ``build``, ``search``, ``bench`` and
+:mod:`os_helper.envelope`). ``route``, ``build``, ``search``, ``bench`` and
 ``capabilities`` print JSON with no option, so each prints the envelope with
 no option. A criterion the router refuses sets ``ok`` to false. ``route
 --markdown`` stays a Markdown report, so its failures stay off stdout.

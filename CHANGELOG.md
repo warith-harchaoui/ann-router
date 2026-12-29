@@ -6,12 +6,16 @@ All notable changes to `ann-router` are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-29
+
 ### Changed (breaking)
 
 - **The JSON commands print one envelope, `{"ok", "data", "error"}`.** `route`, `build`, `search`, `bench` and `capabilities` move their result under `data`. A refused criterion sets `ok` to false and puts the exception type and its message in `error`, on stdout, while the one line on stderr stays. `route --markdown` is unchanged. Read `.data.backend` where a script read `.backend`.
 
 ### Changed
 
+- **Dependencies keep a floor only.** No requirement has an upper bound any more (`os-helper>=4.3.0` instead of `os-helper>=4.3.0,<5`). A cap published on PyPI stays frozen there, so each major of a sibling forced a release of this package before the two would install together. The `numpy<2` beside annoy stays, since it excludes a known ABI break rather than a future release.
+- **The JSON envelope comes from os-helper.** The command line builds on `os_helper.envelope` from os-helper 4.4.0, which replaces this package's own copy. What it prints stays the same.
 - `scripts/sync_docs_from_csv.py` no longer names a model. Without `--model`, standpoint names the axes with whatever best-engine-ai-helper resolves for this machine, instead of `gemma3:12b`.
 - **The `[all]` extra leaves annoy out from Python 3.13.** annoy and its `numpy<2` pin install only below Python 3.13. numpy 1.x has no wheel for 3.13, so pip compiled numpy from source for one optional engine.
 - **The quick start starts from PyPI.** `pip install ann-router` comes first, with the clone moved to "From a clone". The quick start names the `[hnsw,turbovec]` extras its output depends on and says what the base install returns (exact search, with the preferred engine named). It warns that hnswlib compiles from source on Python 3.13.

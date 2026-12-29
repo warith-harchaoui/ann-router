@@ -4,6 +4,6 @@
 numpy>=1.23           # the `<2` cap lives on the annoy extra, where its reason is:
                       # the PyPI annoy build is ABI-broken under numpy 2.x, which is
                       # no reason to hold back a user routing to another engine.
-os-helper>=4.3.0,<5
-pyyaml>=6.0,<7
-click>=8.1,<9        # the CLI is click-built and not optional since the argparse door was dropped
+os-helper>=4.4.0
+pyyaml>=6.0
+click>=8.1        # the CLI is click-built and not optional since the argparse door was dropped
