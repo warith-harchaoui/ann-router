@@ -17,7 +17,6 @@ Author: Warith Harchaoui <warithmetics@deraison.ai>
 from __future__ import annotations
 
 import functools
-import os
 import platform
 
 import os_helper as osh
@@ -56,7 +55,7 @@ def _has_cuda_gpu() -> bool:
     # The documented escape, `KMP_DUPLICATE_LIB_OK=TRUE`, is described upstream
     # as unsafe and liable to "silently produce incorrect results" — not a
     # trade worth making underneath a recall benchmark.
-    if platform.system() == "Darwin":
+    if osh.macos():
         return False
     try:
         import torch
@@ -67,10 +66,13 @@ def _has_cuda_gpu() -> bool:
 
 
 def _is_apple_silicon() -> bool:
-    """Return ``True`` on an arm64 macOS host (M-series)."""
-    # macOS + arm64 uniquely identifies Apple Silicon; Rosetta reports x86 so
-    # this stays honest about the native architecture.
-    return platform.system() == "Darwin" and platform.machine() == "arm64"
+    """Return ``True`` when this interpreter runs arm64 on macOS (M-series)."""
+    # The interpreter's architecture, on purpose, not the machine's: under
+    # Rosetta, Python reports x86_64 and loads x86_64 wheels, so the native
+    # Rust/NEON paths this label stands for are not in reach. That is why
+    # os-helper's apple_silicon(), which reads the Rosetta flag and answers
+    # for the hardware, is not used here.
+    return osh.macos() and platform.machine() == "arm64"
 
 
 def detect_hardware() -> HardwareName:
@@ -114,7 +116,7 @@ def hardware_report() -> dict[str, object]:
     return {
         "os": platform.system(),
         "machine": platform.machine(),
-        "cpu_count": os.cpu_count(),
+        "cpu_count": osh.cpu_count_logical(),  # never None, unlike os.cpu_count()
         "workers": osh.get_nb_workers(),  # suite-standard worker resolution
         "hardware": detect_hardware(),
     }

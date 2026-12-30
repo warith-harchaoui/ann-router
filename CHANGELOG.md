@@ -6,6 +6,10 @@ All notable changes to `ann-router` are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **A sandbox where `os.cpu_count()` answers `None` now reports `"cpu_count": 1`.** The hardware report reads `osh.cpu_count_logical()`, the macOS checks call `osh.macos()`. Apple Silicon still means an arm64 interpreter: under Rosetta, Python loads x86_64 wheels, so the router keeps it on the CPU profile.
+
 ## [0.5.0] - 2026-12-29
 
 ### Changed (breaking)

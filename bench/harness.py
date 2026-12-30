@@ -43,6 +43,7 @@ from pathlib import Path
 
 import click
 import numpy as np
+import os_helper as osh
 import yaml
 
 from ann_router.registry import available_backends, get_backend
@@ -266,7 +267,7 @@ def _index_bytes(idx) -> int | None:
         Bytes on disk, or ``None`` if ``save`` failed or wrote nothing.
     """
     try:
-        with tempfile.TemporaryDirectory() as d:
+        with osh.temporary_folder() as d:
             path = os.path.join(d, "idx")
             idx.save(path)
             p = Path(path)
