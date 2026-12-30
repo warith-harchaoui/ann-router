@@ -158,7 +158,7 @@ Les sorties ci-dessous viennent d'une installation dotée des deux moteurs vers 
 pip install 'ann-router[hnsw,turbovec]'
 ```
 
-Sur l'installation de base, les deux appels se replient sur `exact`, la force brute, et `choice.rationale` nomme le moteur qu'il aurait choisi (`Preferred backend 'turbovec' is not installed here`).
+Sur l'installation de base, les deux appels se replient sur `exact`, la force brute. `choice.rationale` nomme alors le moteur qu'il aurait choisi (`Preferred backend 'turbovec' is not installed here`).
 
 ```python
 import numpy as np
